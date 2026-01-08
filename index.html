@@ -1,0 +1,3357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IASANTE | IA contre les maladies infectieuses</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Leaflet CSS (pour les cartes) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #0066FF;
+            --secondary-color: #00D4FF;
+            --accent-color: #7B61FF;
+            --dark-color: #0A0E17;
+            --light-color: #F5F9FF;
+            --gray-color: #8C96AB;
+            --success-color: #00C896;
+            --danger-color: #FF5E7D;
+            --warning-color: #FFB74D;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --border-radius: 16px;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-color);
+            color: white;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .section-title {
+            font-size: 2.8rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -10px;
+            width: 80px;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 5px;
+        }
+        
+        /* Navigation */
+        .navbar {
+            background: rgba(10, 14, 23, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 1.2rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+        
+        .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-link {
+            color: white !important;
+            font-weight: 500;
+            margin: 0 0.5rem;
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--secondary-color);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding-top: 100px;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(0, 102, 255, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(123, 97, 255, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        .hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+        }
+        
+        .hero-content p {
+            font-size: 1.2rem;
+            color: var(--gray-color);
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+        
+        .hero-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Cards */
+        .card-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            transition: var(--transition);
+            height: 100%;
+        }
+        
+        .card-glass:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0, 212, 255, 0.3);
+            box-shadow: 0 15px 30px rgba(0, 102, 255, 0.2);
+        }
+        
+        .card-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+        }
+        
+        /* Virus Animation */
+        .virus-animation {
+            width: 100%;
+            height: 200px;
+            position: relative;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            border-radius: var(--border-radius);
+        }
+        
+        .virus-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 150px;
+            animation: virusFloat 6s ease-in-out infinite, virusPulse 3s ease-in-out infinite;
+        }
+        
+        .virus-core {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, var(--danger-color) 0%, rgba(255, 94, 125, 0.3) 70%);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 30px var(--danger-color);
+            animation: virusGlow 2s ease-in-out infinite;
+        }
+        
+        .virus-spike {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .spike {
+            position: absolute;
+            width: 15px;
+            height: 40px;
+            background: linear-gradient(to top, var(--danger-color), var(--warning-color));
+            border-radius: 10px;
+            top: 50%;
+            left: 50%;
+            transform-origin: center -60px;
+        }
+        
+        .spike:nth-child(1) { transform: rotate(0deg) translateY(-60px); }
+        .spike:nth-child(2) { transform: rotate(45deg) translateY(-60px); }
+        .spike:nth-child(3) { transform: rotate(90deg) translateY(-60px); }
+        .spike:nth-child(4) { transform: rotate(135deg) translateY(-60px); }
+        .spike:nth-child(5) { transform: rotate(180deg) translateY(-60px); }
+        .spike:nth-child(6) { transform: rotate(225deg) translateY(-60px); }
+        .spike:nth-child(7) { transform: rotate(270deg) translateY(-60px); }
+        .spike:nth-child(8) { transform: rotate(315deg) translateY(-60px); }
+        
+        @keyframes virusFloat {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+            50% { transform: translate(-50%, -50%) translateY(-20px); }
+        }
+        
+        @keyframes virusPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+        
+        @keyframes virusGlow {
+            0%, 100% { box-shadow: 0 0 30px var(--danger-color); }
+            50% { box-shadow: 0 0 50px var(--danger-color); }
+        }
+        
+        @keyframes spikeRotation {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .virus-spike {
+            animation: spikeRotation 20s linear infinite;
+        }
+        
+        /* Team Section */
+        .team-member {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .team-img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 1.5rem;
+            border: 4px solid transparent;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) border-box;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0, 102, 255, 0.3);
+            transition: var(--transition);
+        }
+        
+        .team-member:hover .team-img {
+            transform: scale(1.05);
+        }
+        
+        .team-role {
+            color: var(--secondary-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Algorithm Section */
+        .algo-card {
+            background: linear-gradient(145deg, rgba(0, 102, 255, 0.1), rgba(123, 97, 255, 0.1));
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .algo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
+        }
+        
+        .algo-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 102, 255, 0.3);
+        }
+        
+        .algo-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Algorithm Detail Section */
+        .algo-detail-section {
+            display: none;
+            padding: 5rem 0;
+        }
+        
+        .algo-detail-header {
+            margin-bottom: 3rem;
+        }
+        
+        .back-to-algos {
+            background: transparent;
+            border: none;
+            color: var(--secondary-color);
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+        
+        .back-to-algos:hover {
+            color: white;
+            transform: translateX(-5px);
+        }
+        
+        /* Charts */
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .chart-title {
+            margin-bottom: 1.5rem;
+            color: var(--secondary-color);
+        }
+        
+        /* Health Centers */
+        .center-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+        }
+        
+        .center-card:hover {
+            background: rgba(0, 102, 255, 0.1);
+            border-color: rgba(0, 102, 255, 0.3);
+        }
+        
+        .center-type {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--secondary-color);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+        
+        /* Buttons */
+        .btn-gradient {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .btn-gradient::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+            transition: left 0.5s ease;
+            z-index: -1;
+        }
+        
+        .btn-gradient:hover::before {
+            left: 0;
+        }
+        
+        .btn-outline-light {
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        .btn-outline-light:hover {
+            border-color: var(--secondary-color);
+            background: rgba(0, 212, 255, 0.1);
+        }
+        
+        /* Forms */
+        .form-control-custom {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            padding: 0.8rem 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-control-custom:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+            color: white;
+        }
+        
+        /* Footer */
+        .footer {
+            background: rgba(5, 8, 15, 0.9);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 4rem 0 2rem;
+            margin-top: 6rem;
+        }
+        
+        .footer-links a {
+            color: var(--gray-color);
+            text-decoration: none;
+            transition: var(--transition);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer-links a:hover {
+            color: var(--secondary-color);
+            transform: translateX(5px);
+        }
+        
+        .copyright {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 2rem;
+            margin-top: 3rem;
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+        
+        /* Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .floating {
+            animation: float 5s ease-in-out infinite;
+        }
+        
+        /* Stats Counter */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .stat-card:hover {
+            background: rgba(0, 102, 255, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        /* Prefecture Selector */
+        .prefecture-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .prefecture-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .prefecture-btn:hover, .prefecture-btn.active {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-color: transparent;
+        }
+        
+        /* Modal */
+        .modal-custom .modal-content {
+            background: var(--dark-color);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            color: white;
+        }
+        
+        .modal-custom .modal-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .modal-custom .btn-close {
+            filter: invert(1) brightness(2);
+        }
+        
+        /* Carte */
+        #map {
+            height: 400px;
+            border-radius: var(--border-radius);
+            margin-top: 1rem;
+            z-index: 1;
+        }
+        
+        /* Personnel */
+        .personnel-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .personnel-role {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        /* Horaires */
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .schedule-table tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .schedule-table td {
+            padding: 0.5rem 0;
+        }
+        
+        .schedule-day {
+            font-weight: 600;
+            color: var(--gray-color);
+        }
+        
+        .schedule-time {
+            text-align: right;
+            color: var(--secondary-color);
+        }
+        
+        /* User Badge */
+        .user-badge {
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+            overflow-x: auto;
+        }
+        
+        .tab-btn {
+            padding: 0.8rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--gray-color);
+            font-weight: 600;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .tab-btn:hover, .tab-btn.active {
+            color: white;
+            border-bottom-color: var(--secondary-color);
+        }
+        
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Prediction Results */
+        .prediction-card {
+            background: linear-gradient(145deg, rgba(0, 102, 255, 0.1), rgba(123, 97, 255, 0.1));
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .prediction-title {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .prediction-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .risk-level {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .risk-low {
+            background-color: rgba(0, 200, 150, 0.2);
+            color: var(--success-color);
+        }
+        
+        .risk-medium {
+            background-color: rgba(255, 183, 77, 0.2);
+            color: var(--warning-color);
+        }
+        
+        .risk-high {
+            background-color: rgba(255, 94, 125, 0.2);
+            color: var(--danger-color);
+        }
+        
+        /* Algorithm Parameters */
+        .algo-params {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .param-item {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .param-label {
+            color: var(--gray-color);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .param-value {
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .param-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            width: 100%;
+            transition: var(--transition);
+        }
+        
+        .param-input:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--secondary-color);
+            outline: none;
+        }
+        
+        .param-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .param-btn {
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            border: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .param-btn-edit {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .param-btn-save {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .param-btn-cancel {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            
+            .section-title {
+                font-size: 2.2rem;
+            }
+            
+            .hero-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .prefecture-selector {
+                justify-content: center;
+            }
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(10, 14, 23, 0.8);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--primary-color), var(--secondary-color));
+            border-radius: 10px;
+        }
+        
+        /* Localisation links */
+        .location-link {
+            color: var(--secondary-color);
+            text-decoration: none;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .location-link:hover {
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .location-coordinates {
+            font-family: monospace;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            margin-top: 5px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-brain me-2"></i>IASANTE
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#home">Accueil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">À propos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#team">Équipe</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#algorithms">Algorithmes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#centers">Centres de santé</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="openAuthModal()" id="auth-link">
+                            <i class="fas fa-user me-1"></i> Connexion
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Modal d'authentification -->
+    <div class="modal fade modal-custom" id="authModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title gradient-text">Connexion / Inscription</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="tab-nav mb-4">
+                        <button class="tab-btn active" onclick="switchAuthTab('login')">Connexion</button>
+                        <button class="tab-btn" onclick="switchAuthTab('register')">Inscription</button>
+                    </div>
+                    
+                    <div id="login-tab" class="tab-content active">
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label for="loginEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control-custom" id="loginEmail" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="loginPassword" class="form-label">Mot de passe</label>
+                                <input type="password" class="form-control-custom" id="loginPassword" required>
+                            </div>
+                            <button type="submit" class="btn btn-gradient w-100">Se connecter</button>
+                        </form>
+                    </div>
+                    
+                    <div id="register-tab" class="tab-content">
+                        <form id="registerForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="registerFirstName" class="form-label">Prénom</label>
+                                    <input type="text" class="form-control-custom" id="registerFirstName" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="registerLastName" class="form-label">Nom</label>
+                                    <input type="text" class="form-control-custom" id="registerLastName" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="registerEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control-custom" id="registerEmail" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="registerPhone" class="form-label">Téléphone</label>
+                                <input type="text" class="form-control-custom" id="registerPhone">
+                            </div>
+                            <div class="mb-3">
+                                <label for="registerRole" class="form-label">Rôle</label>
+                                <select class="form-control-custom" id="registerRole" required>
+                                    <option value="">Sélectionnez votre rôle</option>
+                                    <option value="Agent de santé">Agent de santé</option>
+                                    <option value="Administrateur">Administrateur</option>
+                                    <option value="Chercheur">Chercheur</option>
+                                    <option value="Public">Public</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="registerPassword" class="form-label">Mot de passe</label>
+                                <input type="password" class="form-control-custom" id="registerPassword" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="registerConfirmPassword" class="form-label">Confirmer le mot de passe</label>
+                                <input type="password" class="form-control-custom" id="registerConfirmPassword" required>
+                            </div>
+                            <button type="submit" class="btn btn-gradient w-100">S'inscrire</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="hero-bg"></div>
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6" data-aos="fade-right">
+                    <div class="hero-content">
+                        <h1>L'<span class="gradient-text">Intelligence Artificielle</span> au service de la santé publique</h1>
+                        <p>Un projet innovant pour la prévention des maladies infectieuses dans la préfecture de Kindia, Guinée.</p>
+                        <div class="d-flex flex-wrap gap-3">
+                            <a href="#about" class="btn btn-gradient">Découvrir le projet</a>
+                            <a href="#centers" class="btn btn-outline-light">Centres de santé</a>
+                        </div>
+                        
+                        <div class="hero-stats">
+                            <div class="stat-item">
+                                <div class="stat-number">10</div>
+                                <div class="stat-label">Chercheurs</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">33</div>
+                                <div class="stat-label">Préfectures</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">100+</div>
+                                <div class="stat-label">Centres de santé</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6" data-aos="fade-left">
+                    <div class="position-relative">
+                        <!-- Simulation Virale d'abord -->
+                        <div class="card-glass floating" style="transform: rotate(3deg);">
+                            <div class="virus-animation">
+                                <div class="virus-container">
+                                    <div class="virus-core"></div>
+                                    <div class="virus-spike">
+                                        <div class="spike"></div>
+                                        <div class="spike"></div>
+                                        <div class="spike"></div>
+                                        <div class="spike"></div>
+                                        <div class="spike"></div>
+                                        <div class="spike"></div>
+                                        <div class="spike"></div>
+                                        <div class="spike"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <h4>Simulation Virale</h4>
+                            <p>Visualisation animée de la propagation des agents pathogènes</p>
+                        </div>
+                        
+                        <!-- Modèles prédictifs après -->
+                        <div class="card-glass mt-4 ms-5" style="transform: rotate(-2deg);">
+                            <div class="card-icon">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <h4>Modèles prédictifs</h4>
+                            <p>Développement de modèles d'IA pour anticiper les flambées épidémiques</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- À propos -->
+    <section id="about" class="py-5">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-8">
+                    <h2 class="section-title" data-aos="fade-right">À propos du projet</h2>
+                    <p class="lead" data-aos="fade-right" data-aos-delay="100">
+                        Le projet IASANTE vise à révolutionner la prévention des maladies infectieuses en Guinée grâce à l'intelligence artificielle.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Équipe -->
+    <section id="team" class="py-5">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-8">
+                    <h2 class="section-title" data-aos="fade-right">Notre équipe</h2>
+                    <p class="lead" data-aos="fade-right" data-aos-delay="100">
+                        Une équipe  animée par une même volonté de relever le défi.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="row" id="team-container">
+                <!-- Les membres seront ajoutés dynamiquement -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Algorithmes (Liste) -->
+    <section id="algorithms" class="py-5">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-8">
+                    <h2 class="section-title" data-aos="fade-right">Algorithmes IA</h2>
+                    <p class="lead" data-aos="fade-right" data-aos-delay="100">
+                        Technologies d'intelligence artificielle utilisées dans le projet. Cliquez sur un algorithme pour voir ses prévisions et modifier ses paramètres.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up">
+                    <div class="algo-card" onclick="showAlgorithmDetail('regression-logistique')">
+                        <div class="algo-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4>Régression logistique</h4>
+                        <p>Pour la classification des cas suspects et l'évaluation des risques épidémiques.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-success">Précision: 89%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="algo-card" onclick="showAlgorithmDetail('forets-aleatoires')">
+                        <div class="algo-icon">
+                            <i class="fas fa-tree"></i>
+                        </div>
+                        <h4>Forêts aléatoires</h4>
+                        <p>Pour la détection des foyers épidémiques et l'analyse des facteurs de risque.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-success">Précision: 92%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="algo-card" onclick="showAlgorithmDetail('xgboost')">
+                        <div class="algo-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h4>XGBoost</h4>
+                        <p>Pour les prévisions temporelles et l'optimisation des prédictions épidémiologiques.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-success">Précision: 94%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="algo-card" onclick="showAlgorithmDetail('lstm')">
+                        <div class="algo-icon">
+                            <i class="fas fa-network-wired"></i>
+                        </div>
+                        <h4>LSTM</h4>
+                        <p>Réseaux de neurones récurrents pour l'analyse des séries temporelles épidémiologiques.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-success">Précision: 91%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="algo-card" onclick="showAlgorithmDetail('deep-learning')">
+                        <div class="algo-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <h4>Deep Learning</h4>
+                        <p>Pour la détection d'anomalies dans la propagation des maladies infectieuses.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-success">Précision: 93%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="algo-card" onclick="showAlgorithmDetail('clustering')">
+                        <div class="algo-icon">
+                            <i class="fas fa-sitemap"></i>
+                        </div>
+                        <h4>Clustering</h4>
+                        <p>Pour l'identification automatique de zones à risque élevé de propagation épidémique.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-success">Précision: 88%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Détail d'un algorithme (caché par défaut) -->
+    <section id="algo-detail" class="algo-detail-section">
+        <div class="container">
+            <!-- Header avec bouton retour -->
+            <div class="algo-detail-header">
+                <button class="back-to-algos" onclick="showAlgorithmList()">
+                    <i class="fas fa-arrow-left"></i> Retour aux algorithmes
+                </button>
+                <h2 id="algo-detail-title" class="section-title"></h2>
+                <p id="algo-detail-description" class="lead"></p>
+            </div>
+            
+            <div class="row">
+                <!-- Colonne de gauche: Paramètres et prévisions -->
+                <div class="col-lg-4">
+                    <!-- Paramètres de l'algorithme -->
+                    <div class="algo-params" data-aos="fade-right">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="mb-0">Paramètres du modèle</h4>
+                            <button class="btn btn-outline-light btn-sm" onclick="enableAllParamEdits()">
+                                <i class="fas fa-edit me-1"></i> Modifier tous
+                            </button>
+                        </div>
+                        <div id="algo-params-container">
+                            <!-- Les paramètres seront ajoutés dynamiquement -->
+                        </div>
+                        <div class="mt-4">
+                            <button class="btn btn-gradient w-100" onclick="updateAlgorithmParameters()">
+                                <i class="fas fa-save me-2"></i> Enregistrer tous les paramètres
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Résultats de prévision -->
+                    <div class="prediction-card" data-aos="fade-right" data-aos-delay="100">
+                        <h4 class="prediction-title">Prévisions pour les 7 prochains jours</h4>
+                        <div id="prediction-results">
+                            <!-- Les prévisions seront ajoutées dynamiquement -->
+                        </div>
+                    </div>
+                    
+                    <!-- Analyse des risques -->
+                    <div class="prediction-card" data-aos="fade-right" data-aos-delay="200">
+                        <h4 class="prediction-title">Niveau de risque actuel</h4>
+                        <div id="risk-analysis">
+                            <!-- L'analyse de risque sera ajoutée dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Colonne de droite: Graphiques -->
+                <div class="col-lg-8">
+                    <!-- Graphique 1: Évolution des cas -->
+                    <div class="chart-container" data-aos="fade-left">
+                        <h4 class="chart-title">Évolution des cas de maladies infectieuses</h4>
+                        <canvas id="cases-evolution-chart"></canvas>
+                    </div>
+                    
+                    <!-- Graphique 2: Prévisions -->
+                    <div class="chart-container" data-aos="fade-left" data-aos-delay="100">
+                        <h4 class="chart-title">Prévisions vs Données réelles</h4>
+                        <canvas id="forecast-chart"></canvas>
+                    </div>
+                    
+                    <!-- Graphique 3: Facteurs de risque -->
+                    <div class="chart-container" data-aos="fade-left" data-aos-delay="200">
+                        <h4 class="chart-title">Importance des facteurs de risque</h4>
+                        <canvas id="risk-factors-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Centres de santé -->
+    <section id="centers" class="py-5">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-8">
+                    <h2 class="section-title" data-aos="fade-right">Centres de santé</h2>
+                    <p class="lead" data-aos="fade-right" data-aos-delay="100">
+                        Liste des centres de santé, hôpitaux et cliniques pour toutes les préfectures de Guinée
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Statistiques -->
+            <div class="row mb-5" data-aos="fade-up">
+                <div class="col-lg-12">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3 class="stat-number">33</h3>
+                            <p class="stat-label">Préfectures</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 class="stat-number">5+</h3>
+                            <p class="stat-label">Régions</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 class="stat-number" id="total-centers-count">0</h3>
+                            <p class="stat-label">Centres de santé</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 class="stat-number" id="total-personnel-count">0</h3>
+                            <p class="stat-label">Agents de santé</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sélecteur de préfectures -->
+            <div class="row mb-4" data-aos="fade-up">
+                <div class="col-lg-12">
+                    <div class="card-glass">
+                        <h4 class="mb-3">Sélectionnez une préfecture</h4>
+                        <div class="prefecture-selector" id="prefecture-buttons">
+                            <!-- Les boutons de préfectures seront ajoutés dynamiquement -->
+                        </div>
+                        <p class="text-gray mt-2">Cliquez sur une préfecture pour afficher ses centres de santé</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Filtres avancés -->
+            <div class="row mb-4" data-aos="fade-up">
+                <div class="col-lg-12">
+                    <div class="card-glass">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="prefectureFilter" class="form-label">Préfecture</label>
+                                <select class="form-control-custom" id="prefectureFilter">
+                                    <option value="all">Toutes les préfectures</option>
+                                    <!-- Les options seront ajoutées dynamiquement -->
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="typeFilter" class="form-label">Type d'établissement</label>
+                                <select class="form-control-custom" id="typeFilter">
+                                    <option value="all">Tous les types</option>
+                                    <option value="Hôpital">Hôpital</option>
+                                    <option value="Centre de santé">Centre de santé</option>
+                                    <option value="Poste de santé">Poste de santé</option>
+                                    <option value="Clinique">Clinique</option>
+                                    <option value="Dispensaire">Dispensaire</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="searchInput" class="form-label">Recherche</label>
+                                <input type="text" class="form-control-custom" id="searchInput" placeholder="Nom du centre, adresse, services...">
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <button class="btn btn-gradient" onclick="filterHealthCenters()">Filtrer</button>
+                            <button class="btn btn-outline-light" onclick="resetFilters()">Réinitialiser</button>
+                            <button class="btn btn-outline-light" onclick="showAllCenters()">Tous les centres</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Résultats -->
+            <div class="row">
+                <div class="col-lg-12">
+                    <div id="health-centers-container">
+                        <div class="text-center p-5">
+                            <i class="fas fa-hospital fa-3x mb-3 gradient-text"></i>
+                            <h4>Sélectionnez une préfecture ou utilisez les filtres</h4>
+                            <p class="text-gray">Les centres de santé apparaîtront ici</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="row mt-4">
+                <div class="col-lg-12">
+                    <div class="d-flex justify-content-center">
+                        <nav id="pagination-container">
+                            <!-- La pagination sera ajoutée dynamiquement -->
+                        </nav>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Carte interactive -->
+            <div class="row mt-5" data-aos="fade-up">
+                <div class="col-lg-12">
+                    <div class="card-glass">
+                        <h4 class="mb-3">Carte des centres de santé en Guinée</h4>
+                        <div id="map"></div>
+                        <p class="text-gray mt-2">Cliquez sur les marqueurs pour voir les détails des centres</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Formulaire d'ajout (visible seulement pour les utilisateurs connectés) -->
+            <div class="row mt-5" data-aos="fade-up" id="add-center-section" style="display: none;">
+                <div class="col-lg-12">
+                    <div class="card-glass">
+                        <h4 class="mb-4">Ajouter un nouveau centre de santé</h4>
+                        <form id="addHealthCenterForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="centerName" class="form-label">Nom du centre *</label>
+                                    <input type="text" class="form-control-custom" id="centerName" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="centerPrefecture" class="form-label">Préfecture *</label>
+                                    <select class="form-control-custom" id="centerPrefecture" required>
+                                        <option value="">Sélectionner une préfecture *</option>
+                                        <!-- Les options seront ajoutées dynamiquement -->
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="centerType" class="form-label">Type d'établissement *</label>
+                                    <select class="form-control-custom" id="centerType" required>
+                                        <option value="">Type d'établissement *</option>
+                                        <option value="Hôpital">Hôpital</option>
+                                        <option value="Centre de santé">Centre de santé</option>
+                                        <option value="Poste de santé">Poste de santé</option>
+                                        <option value="Clinique">Clinique</option>
+                                        <option value="Dispensaire">Dispensaire</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="centerPhone" class="form-label">Téléphone</label>
+                                    <input type="text" class="form-control-custom" id="centerPhone">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label for="centerAddress" class="form-label">Adresse complète *</label>
+                                    <textarea class="form-control-custom" id="centerAddress" rows="2" required></textarea>
+                                </div>
+                            </div>
+                            
+                            <!-- Localisation -->
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <h5 class="mb-3">Localisation géographique</h5>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="centerLatitude" class="form-label">Latitude *</label>
+                                    <input type="number" step="any" class="form-control-custom" id="centerLatitude" placeholder="Ex: 10.0569" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="centerLongitude" class="form-label">Longitude *</label>
+                                    <input type="number" step="any" class="form-control-custom" id="centerLongitude" placeholder="Ex: -12.8651" required>
+                                </div>
+                                <div class="col-md-12">
+                                    <button type="button" class="btn btn-outline-light btn-sm me-2" onclick="getCurrentLocation()">
+                                        <i class="fas fa-location-crosshairs me-1"></i> Utiliser ma position actuelle
+                                    </button>
+                                    <button type="button" class="btn btn-outline-light btn-sm" onclick="openLocationFromInput()">
+                                        <i class="fas fa-map-marked-alt me-1"></i> Voir l'emplacement sur la carte
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Horaires d'ouverture -->
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <h5 class="mb-3">Horaires d'ouverture</h5>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="centerOpeningTime" class="form-label">Heure d'ouverture *</label>
+                                    <input type="time" class="form-control-custom" id="centerOpeningTime" value="08:00" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="centerClosingTime" class="form-label">Heure de fermeture *</label>
+                                    <input type="time" class="form-control-custom" id="centerClosingTime" value="18:00" required>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label for="centerDaysOpen" class="form-label">Jours d'ouverture *</label>
+                                    <input type="text" class="form-control-custom" id="centerDaysOpen" value="Lundi - Vendredi" required>
+                                    <div class="form-text">Ex: "Lundi - Vendredi" ou "Lundi à Samedi"</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Personnel -->
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <h5 class="mb-3">Personnel du centre</h5>
+                                    <div id="personnel-container">
+                                        <!-- Les champs de personnel seront ajoutés dynamiquement -->
+                                    </div>
+                                    <button type="button" class="btn btn-outline-light btn-sm mt-2" onclick="addPersonnelField()">
+                                        <i class="fas fa-plus me-1"></i> Ajouter un membre du personnel
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Services -->
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label for="centerServices" class="form-label">Services offerts *</label>
+                                    <textarea class="form-control-custom" id="centerServices" rows="3" placeholder="Séparer les services par des virgules" required></textarea>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label for="centerNotes" class="form-label">Notes supplémentaires</label>
+                                    <textarea class="form-control-custom" id="centerNotes" rows="2" placeholder="Informations complémentaires"></textarea>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-gradient">Ajouter le centre</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Message pour les utilisateurs non connectés -->
+            <div class="row mt-5" data-aos="fade-up" id="login-prompt-section">
+                <div class="col-lg-12">
+                    <div class="card-glass text-center p-5">
+                        <i class="fas fa-user-lock fa-3x mb-3 gradient-text"></i>
+                        <h4 class="mb-3">Connectez-vous pour ajouter un centre de santé</h4>
+                        <p class="text-gray mb-4">Seuls les utilisateurs enregistrés peuvent ajouter de nouveaux centres de santé, hôpitaux ou cliniques.</p>
+                        <button class="btn btn-gradient" onclick="openAuthModal()">Se connecter / S'inscrire</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="py-5">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-8">
+                    <h2 class="section-title" data-aos="fade-right">Contact</h2>
+                    <p class="lead" data-aos="fade-right" data-aos-delay="100">
+                        Contactez-nous pour plus d'informations sur le projet
+                    </p>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-6 mb-4" data-aos="fade-right">
+                    <div class="card-glass h-100">
+                        <h4 class="mb-4">Coordonnées</h4>
+                        <div class="mb-4">
+                            <h5><i class="fas fa-university me-2 gradient-text"></i> Université de Kindia</h5>
+                            <p class="ms-4">BP 212, Kindia, République de Guinée</p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h5><i class="fas fa-envelope me-2 gradient-text"></i> Email</h5>
+                            <p class="ms-4">rectorat@univ-kindia.org</p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h5><i class="fas fa-user-md me-2 gradient-text"></i> Coordonnateur</h5>
+                            <p class="ms-4">Dr. Aguemon Wiwegnon Uriel-Longin<br>626 48 10 76</p>
+                        </div>
+                        
+                        <div>
+                            <h5><i class="fas fa-flask me-2 gradient-text"></i> Laboratoire</h5>
+                            <p class="ms-4">LARASCINA - Faculté des Sciences<br>Département de Mathématiques</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-4" data-aos="fade-left">
+                    <div class="card-glass h-100">
+                        <h4 class="mb-4">Envoyer un message</h4>
+                        <form id="contactForm">
+                            <div class="mb-3">
+                                <input type="text" class="form-control-custom" id="contactName" placeholder="Nom complet *" required>
+                            </div>
+                            <div class="mb-3">
+                                <input type="email" class="form-control-custom" id="contactEmail" placeholder="Email *" required>
+                            </div>
+                            <div class="mb-3">
+                                <input type="text" class="form-control-custom" id="contactSubject" placeholder="Sujet *" required>
+                            </div>
+                            <div class="mb-3">
+                                <textarea class="form-control-custom" id="contactMessage" rows="5" placeholder="Message *" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-gradient">Envoyer le message</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <h3 class="mb-3"><i class="fas fa-brain me-2 gradient-text"></i>IASANTE</h3>
+                    <p>Intelligence Artificielle dans la prévention de la propagation des maladies infectieuses: Cas de la préfecture de Kindia.</p>
+                    <p class="mt-3">Année Universitaire: 2025-2026</p>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <h5 class="mb-3">Liens rapides</h5>
+                    <div class="footer-links">
+                        <a href="#home">Accueil</a>
+                        <a href="#about">À propos</a>
+                        <a href="#team">Équipe</a>
+                        <a href="#algorithms">Algorithmes</a>
+                        <a href="#centers">Centres de santé</a>
+                        <a href="#contact">Contact</a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <h5 class="mb-3">Partenaires</h5>
+                    <div class="footer-links">
+                        <a href="#">Ministère de l'Enseignement Supérieur</a>
+                        <a href="#">Université de Kindia</a>
+                        <a href="#">Faculté des Sciences</a>
+                        <a href="#">Laboratoire LARASCINA</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="copyright text-center">
+                <p>&copy; 2025 Projet IASANTE. Tous droits réservés. | Conçu avec <i class="fas fa-heart text-danger"></i> pour la santé publique en Guinée</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS Animation -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- Leaflet JS (pour les cartes) -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Initialiser AOS
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 100
+        });
+        
+        // Variables globales
+        let currentUser = null;
+        let map = null;
+        let markers = [];
+        let charts = {};
+        let currentAlgorithmId = null;
+        let algorithmParams = {};
+        
+        // Données de l'équipe
+        const teamMembers = [
+            {
+                name: "Dr. Siba KALIVOGUI",
+                department: "Mathématiques",
+                domain: "Algèbre et géométrie",
+                role: "Conceptualisation",
+                contact: "620190686",
+                img: "images/ima9.jpeg"
+            },
+            {
+                name: "Dr. W. Uriel L. AGUEMON",
+                department: "Mathématiques",
+                domain: "Équations aux Dérivées Partielles",
+                role: "Coordonnateur",
+                contact: "626481076",
+                img: "images/ima14.jpeg"
+            },
+            {
+                name: "M. Nouhan TRAORE",
+                department: "Mathématiques",
+                domain: "Optimisation",
+                role: "Conceptualisation",
+                contact: "628907435",
+                img: "images/ima22.jpg"
+            },
+            {
+                name: "Dr. Marcel S. BADIANE",
+                department: "Mathématiques",
+                domain: "Probabilité et Statistique",
+                role: "Conceptualisation",
+                contact: "624603683",
+                img: "images/ima23.jpeg"
+            },
+            {
+                name: "M. Saa Moussa TENGUIANO",
+                department: "Mathématiques",
+                domain: "Statistique",
+                role: "Analyse",
+                contact: "621386262",
+                img: "images/ima24.jpg"
+            },
+            {
+                name: "Dr. Bakary D. COULIBALY",
+                department: "Mathématiques",
+                domain: "Probabilité et Statistique",
+                role: "Analyse",
+                contact: "612936758",
+                img: "images/ima0.jpg"
+            }
+        ];
+
+        // Liste de toutes les préfectures de Guinée
+        const allPrefectures = [
+            "Beyla", "Boffa", "Boké", "Conakry", "Coyah", "Dabola", "Dalaba", 
+            "Dinguiraye", "Dubréka", "Faranah", "Forécariah", "Fria", "Gaoual", 
+            "Guéckédou", "Kankan", "Kérouané", "Kindia", "Kissidougou", "Koubia", 
+            "Koundara", "Kouroussa", "Labé", "Lélouma", "Lola", "Macenta", "Mali", 
+            "Mamou", "Mandiana", "Nzérékoré", "Pita", "Siguiri", "Télimélé", "Tougué", "Yomou"
+        ];
+
+        // Données des centres de santé pour toutes les préfectures (avec localisations provisoires en Guinée)
+        let healthCenters = [
+            // Préfecture de Kindia
+            {
+                id: 1,
+                name: "Hôpital Régional de Kindia",
+                prefecture: "Kindia",
+                type: "Hôpital",
+                address: "Centre-ville de Kindia, Rue principale",
+                phone: "624 12 34 56",
+                services: "Médecine générale, Chirurgie, Pédiatrie, Gynécologie, Urgences",
+                notes: "Hôpital de référence régional",
+                location: { lat: 10.0569, lng: -12.8651 },
+                schedule: {
+                    openingTime: "08:00",
+                    closingTime: "18:00",
+                    daysOpen: "Lundi - Vendredi"
+                },
+                personnel: [
+                    { name: "Dr. Mohamed Diallo", role: "Directeur", phone: "624 11 22 33" },
+                    { name: "Dr. Fatoumata Sy", role: "Chirurgienne", phone: "625 22 33 44" },
+                    { name: "Mme. Aissatou Bah", role: "Infirmière en chef", phone: "626 33 44 55" }
+                ],
+                addedBy: "admin@iasante.gn",
+                addedDate: "2024-01-15"
+            },
+            {
+                id: 2,
+                name: "Centre de Santé de Madina",
+                prefecture: "Kindia",
+                type: "Centre de santé",
+                address: "Madina, Kindia",
+                phone: "620 23 45 67",
+                services: "Consultations, Vaccination, Soins prénatals",
+                notes: "Centre de santé communautaire",
+                location: { lat: 10.0487, lng: -12.8523 },
+                schedule: {
+                    openingTime: "08:30",
+                    closingTime: "17:30",
+                    daysOpen: "Lundi - Samedi"
+                },
+                personnel: [
+                    { name: "Dr. Sekou Traoré", role: "Médecin généraliste", phone: "627 44 55 66" },
+                    { name: "M. Mamadou Barry", role: "Infirmier", phone: "628 55 66 77" }
+                ],
+                addedBy: "admin@iasante.gn",
+                addedDate: "2024-01-20"
+            },
+            {
+                id: 3,
+                name: "Poste de Santé de Tiro",
+                prefecture: "Kindia",
+                type: "Poste de santé",
+                address: "Tiro, Kindia",
+                phone: "621 34 56 78",
+                services: "Premiers soins, Vaccination, Planning familial",
+                notes: "Poste de santé rural",
+                location: { lat: 10.0621, lng: -12.8402 },
+                schedule: {
+                    openingTime: "09:00",
+                    closingTime: "16:00",
+                    daysOpen: "Lundi - Vendredi"
+                },
+                personnel: [
+                    { name: "M. Ibrahima Camara", role: "Infirmier", phone: "629 66 77 88" }
+                ],
+                addedBy: "admin@iasante.gn",
+                addedDate: "2024-02-05"
+            },
+            
+            // Conakry
+            {
+                id: 4,
+                name: "Hôpital Ignace Deen",
+                prefecture: "Conakry",
+                type: "Hôpital",
+                address: "Conakry Centre, Commune de Kaloum",
+                phone: "624 45 67 89",
+                services: "Médecine générale, Chirurgie, Pédiatrie, Urgences",
+                notes: "Hôpital national de référence",
+                location: { lat: 9.5116, lng: -13.7122 },
+                schedule: {
+                    openingTime: "07:30",
+                    closingTime: "20:00",
+                    daysOpen: "24/7"
+                },
+                personnel: [
+                    { name: "Dr. Kaba Camara", role: "Directeur médical", phone: "629 66 77 88" },
+                    { name: "Dr. Mariama Diallo", role: "Pédiatre", phone: "630 77 88 99" },
+                    { name: "M. Sékou Bah", role: "Administrateur", phone: "631 88 99 00" }
+                ],
+                addedBy: "admin@iasante.gn",
+                addedDate: "2024-01-10"
+            },
+            {
+                id: 5,
+                name: "Clinique Pasteur",
+                prefecture: "Conakry",
+                type: "Clinique",
+                address: "Coleah, Commune de Dixinn",
+                phone: "625 56 78 90",
+                services: "Consultations spécialisées, Imagerie médicale, Laboratoire",
+                notes: "Clinique privée",
+                location: { lat: 9.5500, lng: -13.6833 },
+                schedule: {
+                    openingTime: "08:00",
+                    closingTime: "19:00",
+                    daysOpen: "Lundi - Samedi"
+                },
+                personnel: [
+                    { name: "Dr. Abdoulaye Konaté", role: "Directeur", phone: "632 99 00 11" },
+                    { name: "Dr. Fanta Touré", role: "Radiologue", phone: "633 00 11 22" }
+                ],
+                addedBy: "admin@iasante.gn",
+                addedDate: "2024-01-25"
+            },
+            
+            // Labé
+            {
+                id: 6,
+                name: "Hôpital Régional de Labé",
+                prefecture: "Labé",
+                type: "Hôpital",
+                address: "Labé Centre",
+                phone: "625 78 90 12",
+                services: "Médecine générale, Chirurgie, Maternité",
+                notes: "Hôpital régional de référence",
+                location: { lat: 11.3167, lng: -12.2833 },
+                schedule: {
+                    openingTime: "08:00",
+                    closingTime: "18:00",
+                    daysOpen: "Lundi - Dimanche"
+                },
+                personnel: [
+                    { name: "Dr. Oumar Diallo", role: "Chirurgien", phone: "632 99 00 11" },
+                    { name: "Mme. Kadiatou Bah", role: "Sage-femme", phone: "633 00 11 22" }
+                ],
+                addedBy: "admin@iasante.gn",
+                addedDate: "2024-02-01"
+            },
+            {
+                id: 7,
+                name: "Centre de Santé de Popodara",
+                prefecture: "Labé",
+                type: "Centre de santé",
+                address: "Popodara, Labé",
+                phone: "626 89 01 23",
+                services: "Soins primaires, Vaccination, Santé maternelle",
+                notes: "Centre de santé rural",
+                location: { lat: 11.3500, lng: -12.2500 },
+                schedule: {
+                    openingTime: "08:30",
+                    closingTime: "17:00",
+                    daysOpen: "Lundi - Vendredi"
+                },
+                personnel: [
+                    { name: "M. Alhassane Barry", role: "Infirmier chef", phone: "634 11 22 33" }
+                ],
+                addedBy: "admin@iasante.gn",
+                addedDate: "2024-02-10"
+            },
+            
+            // Kankan
+            {
+                id: 8,
+                name: "Hôpital Régional de Kankan",
+                prefecture: "Kankan",
+                type: "Hôpital",
+                address: "Kankan Centre",
+                phone: "627 90 12 34",
+                services: "Médecine générale, Chirurgie, Pédiatrie",
+                notes: "Hôpital régional",
+                location: { lat: 10.3833, lng: -9.3000 },
+                schedule: {
+                    openingTime: "08:00",
+                    closingTime: "18:00",
+                    daysOpen: "Lundi - Samedi"
+                },
+                personnel: [
+                    { name: "Dr. Moussa Keita", role: "Directeur", phone: "635 22 33 44" },
+                    { name: "Dr. Aminata Koné", role: "Pédiatre", phone: "636 33 44 55" }
+                ],
+                addedBy: "admin@iasante.gn",
+                addedDate: "2024-02-15"
+            },
+            
+            // Nzérékoré
+            {
+                id: 9,
+                name: "Hôpital Régional de Nzérékoré",
+                prefecture: "Nzérékoré",
+                type: "Hôpital",
+                address: "Nzérékoré Centre",
+                phone: "628 01 23 45",
+                services: "Médecine générale, Chirurgie, Gynécologie",
+                notes: "Hôpital régional",
+                location: { lat: 7.7500, lng: -8.8167 },
+                schedule: {
+                    openingTime: "08:00",
+                    closingTime: "18:00",
+                    daysOpen: "Lundi - Dimanche"
+                },
+                personnel: [
+                    { name: "Dr. Jean Koné", role: "Chirurgien", phone: "637 44 55 66" },
+                    { name: "Mme. Marie Traoré", role: "Infirmière", phone: "638 55 66 77" }
+                ],
+                addedBy: "admin@iasante.gn",
+                addedDate: "2024-02-20"
+            },
+            
+            // Mamou
+            {
+                id: 10,
+                name: "Hôpital Préfectoral de Mamou",
+                prefecture: "Mamou",
+                type: "Hôpital",
+                address: "Mamou Centre",
+                phone: "629 12 34 56",
+                services: "Médecine générale, Maternité, Urgences",
+                notes: "Hôpital préfectoral",
+                location: { lat: 10.3833, lng: -12.0833 },
+                schedule: {
+                    openingTime: "08:00",
+                    closingTime: "17:30",
+                    daysOpen: "Lundi - Samedi"
+                },
+                personnel: [
+                    { name: "Dr. Boubacar Diallo", role: "Directeur", phone: "639 66 77 88" }
+                ],
+                addedBy: "admin@iasante.gn",
+                addedDate: "2024-03-01"
+            }
+        ];
+
+        // Données des utilisateurs
+        let users = [
+            {
+                id: 1,
+                firstName: "Admin",
+                lastName: "IASANTE",
+                email: "admin@iasante.gn",
+                phone: "620 00 00 00",
+                role: "Administrateur",
+                password: "admin123",
+                registrationDate: "2024-01-01"
+            }
+        ];
+
+        // Données pour les algorithmes avec paramètres modifiables
+        const algorithmsData = {
+            'regression-logistique': {
+                title: "Régression Logistique",
+                description: "Modèle de classification pour prédire le risque d'épidémie basé sur les données historiques",
+                accuracy: "89%",
+                params: [
+                    { name: "Taux d'apprentissage", value: "0.01", type: "number", min: "0.001", max: "0.1", step: "0.001" },
+                    { name: "Nombre d'itérations", value: "1000", type: "number", min: "100", max: "10000", step: "100" },
+                    { name: "Seuil de classification", value: "0.5", type: "number", min: "0.1", max: "0.9", step: "0.05" },
+                    { name: "Régularisation L2", value: "0.1", type: "number", min: "0.01", max: "1.0", step: "0.01" },
+                    { name: "Fonction d'activation", value: "sigmoid", type: "select", options: ["sigmoid", "tanh", "relu"] }
+                ],
+                predictions: [
+                    { day: "Demain", cases: 12, risk: "Faible" },
+                    { day: "J+2", cases: 15, risk: "Faible" },
+                    { day: "J+3", cases: 18, risk: "Moyen" },
+                    { day: "J+4", cases: 22, risk: "Moyen" },
+                    { day: "J+5", cases: 25, risk: "Moyen" },
+                    { day: "J+6", cases: 28, risk: "Élevé" },
+                    { day: "J+7", cases: 32, risk: "Élevé" }
+                ],
+                riskLevel: "Moyen",
+                riskDescription: "Risque modéré d'épidémie dans les 7 prochains jours"
+            },
+            'forets-aleatoires': {
+                title: "Forêts Aléatoires",
+                description: "Ensemble d'arbres de décision pour la détection précoce des foyers épidémiques",
+                accuracy: "92%",
+                params: [
+                    { name: "Nombre d'arbres", value: "100", type: "number", min: "10", max: "500", step: "10" },
+                    { name: "Profondeur maximale", value: "10", type: "number", min: "3", max: "50", step: "1" },
+                    { name: "Échantillonnage", value: "Bootstrap", type: "select", options: ["Bootstrap", "Sans remise"] },
+                    { name: "Critère de division", value: "Gini", type: "select", options: ["Gini", "Entropie"] },
+                    { name: "Taille minimale des feuilles", value: "1", type: "number", min: "1", max: "20", step: "1" }
+                ],
+                predictions: [
+                    { day: "Demain", cases: 10, risk: "Faible" },
+                    { day: "J+2", cases: 14, risk: "Faible" },
+                    { day: "J+3", cases: 19, risk: "Moyen" },
+                    { day: "J+4", cases: 24, risk: "Moyen" },
+                    { day: "J+5", cases: 30, risk: "Élevé" },
+                    { day: "J+6", cases: 35, risk: "Élevé" },
+                    { day: "J+7", cases: 40, risk: "Élevé" }
+                ],
+                riskLevel: "Élevé",
+                riskDescription: "Risque élevé d'épidémie, vigilance requise"
+            },
+            'xgboost': {
+                title: "XGBoost",
+                description: "Algorithme de boosting gradient pour les prévisions temporelles épidémiologiques",
+                accuracy: "94%",
+                params: [
+                    { name: "Taux d'apprentissage", value: "0.1", type: "number", min: "0.01", max: "0.3", step: "0.01" },
+                    { name: "Profondeur maximale", value: "6", type: "number", min: "3", max: "15", step: "1" },
+                    { name: "Nombre d'estimateurs", value: "200", type: "number", min: "50", max: "1000", step: "50" },
+                    { name: "Subsample", value: "0.8", type: "number", min: "0.5", max: "1.0", step: "0.1" },
+                    { name: "Colsample_bytree", value: "0.8", type: "number", min: "0.5", max: "1.0", step: "0.1" }
+                ],
+                predictions: [
+                    { day: "Demain", cases: 8, risk: "Faible" },
+                    { day: "J+2", cases: 12, risk: "Faible" },
+                    { day: "J+3", cases: 16, risk: "Moyen" },
+                    { day: "J+4", cases: 20, risk: "Moyen" },
+                    { day: "J+5", cases: 25, risk: "Moyen" },
+                    { day: "J+6", cases: 30, risk: "Élevé" },
+                    { day: "J+7", cases: 36, risk: "Élevé" }
+                ],
+                riskLevel: "Moyen",
+                riskDescription: "Tendance à l'augmentation, surveillance recommandée"
+            },
+            'lstm': {
+                title: "LSTM (Réseaux de Neurones Récurrents)",
+                description: "Réseaux neuronaux pour l'analyse des séries temporelles des maladies infectieuses",
+                accuracy: "91%",
+                params: [
+                    { name: "Unités LSTM", value: "64", type: "number", min: "16", max: "256", step: "16" },
+                    { name: "Taux de dropout", value: "0.2", type: "number", min: "0.0", max: "0.5", step: "0.05" },
+                    { name: "Fenêtre temporelle", value: "7", type: "number", min: "3", max: "30", step: "1" },
+                    { name: "Taille du batch", value: "32", type: "number", min: "8", max: "128", step: "8" },
+                    { name: "Nombre d'époques", value: "100", type: "number", min: "10", max: "500", step: "10" }
+                ],
+                predictions: [
+                    { day: "Demain", cases: 11, risk: "Faible" },
+                    { day: "J+2", cases: 16, risk: "Moyen" },
+                    { day: "J+3", cases: 22, risk: "Moyen" },
+                    { day: "J+4", cases: 27, risk: "Élevé" },
+                    { day: "J+5", cases: 33, risk: "Élevé" },
+                    { day: "J+6", cases: 38, risk: "Élevé" },
+                    { day: "J+7", cases: 42, risk: "Élevé" }
+                ],
+                riskLevel: "Élevé",
+                riskDescription: "Croissance exponentielle détectée, action préventive nécessaire"
+            },
+            'deep-learning': {
+                title: "Deep Learning",
+                description: "Réseaux neuronaux profonds pour la détection d'anomalies épidémiologiques",
+                accuracy: "93%",
+                params: [
+                    { name: "Couches cachées", value: "3", type: "number", min: "1", max: "10", step: "1" },
+                    { name: "Neurones par couche", value: "128", type: "number", min: "32", max: "512", step: "32" },
+                    { name: "Fonction d'activation", value: "ReLU", type: "select", options: ["ReLU", "Sigmoid", "Tanh", "Leaky ReLU"] },
+                    { name: "Optimiseur", value: "Adam", type: "select", options: ["Adam", "SGD", "RMSprop", "Adagrad"] },
+                    { name: "Taux d'apprentissage", value: "0.001", type: "number", min: "0.0001", max: "0.01", step: "0.0001" }
+                ],
+                predictions: [
+                    { day: "Demain", cases: 9, risk: "Faible" },
+                    { day: "J+2", cases: 13, risk: "Faible" },
+                    { day: "J+3", cases: 17, risk: "Moyen" },
+                    { day: "J+4", cases: 21, risk: "Moyen" },
+                    { day: "J+5", cases: 26, risk: "Moyen" },
+                    { day: "J+6", cases: 31, risk: "Élevé" },
+                    { day: "J+7", cases: 37, risk: "Élevé" }
+                ],
+                riskLevel: "Moyen",
+                riskDescription: "Risque croissant, préparation aux mesures préventives"
+            },
+            'clustering': {
+                title: "Clustering",
+                description: "Regroupement des zones géographiques selon le risque épidémique",
+                accuracy: "88%",
+                params: [
+                    { name: "Nombre de clusters", value: "5", type: "number", min: "2", max: "20", step: "1" },
+                    { name: "Algorithme", value: "K-means", type: "select", options: ["K-means", "DBSCAN", "Agglomeratif", "Spectral"] },
+                    { name: "Métrique de distance", value: "Euclidienne", type: "select", options: ["Euclidienne", "Manhattan", "Cosine", "Chebyshev"] },
+                    { name: "Initialisation", value: "K-means++", type: "select", options: ["K-means++", "Aléatoire"] },
+                    { name: "Nombre d'initialisations", value: "10", type: "number", min: "1", max: "100", step: "1" }
+                ],
+                predictions: [
+                    { day: "Demain", cases: 7, risk: "Faible" },
+                    { day: "J+2", cases: 10, risk: "Faible" },
+                    { day: "J+3", cases: 14, risk: "Faible" },
+                    { day: "J+4", cases: 18, risk: "Moyen" },
+                    { day: "J+5", cases: 22, risk: "Moyen" },
+                    { day: "J+6", cases: 27, risk: "Moyen" },
+                    { day: "J+7", cases: 32, risk: "Élevé" }
+                ],
+                riskLevel: "Moyen",
+                riskDescription: "Clusters à risque identifiés, surveillance ciblée recommandée"
+            }
+        };
+
+        // Variables pour la pagination
+        let currentPage = 1;
+        const centersPerPage = 6;
+
+        // Fonction pour initialiser la carte
+        function initMap() {
+            // Centrer la carte sur la Guinée
+            map = L.map('map').setView([10.5, -11.0], 7);
+            
+            // Ajouter les tuiles OpenStreetMap
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            // Ajouter les marqueurs pour chaque centre
+            updateMapMarkers();
+        }
+        
+        // Fonction pour mettre à jour les marqueurs sur la carte
+        function updateMapMarkers() {
+            // Supprimer les anciens marqueurs
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+            
+            // Ajouter un marqueur pour chaque centre
+            healthCenters.forEach(center => {
+                if (center.location && center.location.lat && center.location.lng) {
+                    const marker = L.marker([center.location.lat, center.location.lng])
+                        .addTo(map)
+                        .bindPopup(`
+                            <strong>${center.name}</strong><br>
+                            <em>${center.type} - ${center.prefecture}</em><br>
+                            ${center.address}<br>
+                            <small>${center.phone || 'Pas de téléphone'}</small><br>
+                            <a href="https://www.google.com/maps?q=${center.location.lat},${center.location.lng}" 
+                               target="_blank" 
+                               style="color: #00D4FF; text-decoration: none; font-size: 0.9em;">
+                                <i class="fas fa-external-link-alt"></i> Ouvrir dans Google Maps
+                            </a>
+                        `);
+                    markers.push(marker);
+                    
+                    // Ajouter un événement de clic pour ouvrir Google Maps
+                    marker.on('click', function() {
+                        // Vous pouvez aussi déclencher l'ouverture de Google Maps ici si souhaité
+                        // openLocationInMaps(center.location.lat, center.location.lng, center.name, center.address);
+                    });
+                }
+            });
+        }
+        
+        // Fonction pour ouvrir la localisation dans Google Maps
+        function openLocationInMaps(lat, lng, name, address) {
+            // Encode les paramètres pour l'URL
+            const encodedName = encodeURIComponent(name);
+            const encodedAddress = encodeURIComponent(address);
+            
+            // Créer l'URL Google Maps
+            const googleMapsUrl = `https://www.google.com/maps?q=${lat},${lng}&ll=${lat},${lng}&z=15&t=m&hl=fr`;
+            
+            // Alternative avec OpenStreetMap (optionnel)
+            const osmUrl = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}&zoom=15`;
+            
+            // Ouvrir dans un nouvel onglet
+            window.open(googleMapsUrl, '_blank');
+            
+            // Afficher une notification
+            showNotification(`Ouverture de ${name} dans Google Maps...`, 'info');
+        }
+        
+        // Fonction pour ouvrir la localisation à partir des coordonnées entrées
+        function openLocationFromInput() {
+            const lat = document.getElementById('centerLatitude').value;
+            const lng = document.getElementById('centerLongitude').value;
+            const name = document.getElementById('centerName').value || 'Centre de santé';
+            
+            if (lat && lng) {
+                openLocationInMaps(parseFloat(lat), parseFloat(lng), name, '');
+            } else {
+                showNotification('Veuillez d\'abord entrer des coordonnées valides', 'danger');
+            }
+        }
+        
+        // Fonction pour obtenir la position actuelle de l'utilisateur
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        document.getElementById('centerLatitude').value = position.coords.latitude.toFixed(6);
+                        document.getElementById('centerLongitude').value = position.coords.longitude.toFixed(6);
+                        showNotification('Position actuelle détectée avec succès!', 'success');
+                    },
+                    (error) => {
+                        showNotification('Impossible d\'obtenir votre position. Veuillez entrer les coordonnées manuellement.', 'danger');
+                    }
+                );
+            } else {
+                showNotification('La géolocalisation n\'est pas supportée par votre navigateur.', 'danger');
+            }
+        }
+
+        // Fonction pour afficher l'équipe
+        function renderTeam() {
+            const teamContainer = document.getElementById('team-container');
+            teamContainer.innerHTML = '';
+            
+            teamMembers.forEach((member, index) => {
+                const col = document.createElement('div');
+                col.className = 'col-lg-4 col-md-6';
+                col.setAttribute('data-aos', 'fade-up');
+                col.setAttribute('data-aos-delay', (index * 100).toString());
+                
+                col.innerHTML = `
+                    <div class="team-member">
+                        <img src="${member.img}" alt="${member.name}" class="team-img">
+                        <h5 class="mb-1">${member.name}</h5>
+                        <div class="team-role">${member.role}</div>
+                        <p class="text-light mb-1"><strong>${member.department}</strong></p>
+                        <p class="text-gray mb-2">${member.domain}</p>
+                        <p class="text-gray"><i class="fas fa-phone me-2"></i>${member.contact}</p>
+                    </div>
+                `;
+                
+                teamContainer.appendChild(col);
+            });
+        }
+
+        // Fonction pour afficher les boutons de préfectures
+        function renderPrefectureButtons() {
+            const container = document.getElementById('prefecture-buttons');
+            const filterSelect = document.getElementById('prefectureFilter');
+            const addFormSelect = document.getElementById('centerPrefecture');
+            
+            container.innerHTML = '';
+            filterSelect.innerHTML = '<option value="all">Toutes les préfectures</option>';
+            addFormSelect.innerHTML = '<option value="">Sélectionner une préfecture *</option>';
+            
+            allPrefectures.forEach(prefecture => {
+                // Boutons
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'prefecture-btn';
+                button.textContent = prefecture;
+                button.onclick = () => filterByPrefecture(prefecture);
+                container.appendChild(button);
+                
+                // Options pour le filtre
+                const filterOption = document.createElement('option');
+                filterOption.value = prefecture;
+                filterOption.textContent = prefecture;
+                filterSelect.appendChild(filterOption);
+                
+                // Options pour le formulaire d'ajout
+                const formOption = document.createElement('option');
+                formOption.value = prefecture;
+                formOption.textContent = prefecture;
+                addFormSelect.appendChild(formOption);
+            });
+        }
+
+        // Fonction pour filtrer par préfecture
+        function filterByPrefecture(prefecture) {
+            document.getElementById('prefectureFilter').value = prefecture;
+            document.getElementById('typeFilter').value = 'all';
+            document.getElementById('searchInput').value = '';
+            
+            // Activer le bouton de la préfecture
+            document.querySelectorAll('.prefecture-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent === prefecture) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            filterHealthCenters();
+        }
+
+        // Fonction pour afficher les centres de santé avec pagination
+        function renderHealthCenters(centers = healthCenters, page = 1) {
+            const container = document.getElementById('health-centers-container');
+            
+            // Mettre à jour les statistiques
+            updateStatistics();
+            
+            if (centers.length === 0) {
+                container.innerHTML = `
+                    <div class="card-glass text-center p-5">
+                        <i class="fas fa-hospital fa-3x mb-3 gradient-text"></i>
+                        <h4>Aucun centre trouvé</h4>
+                        <p class="text-gray">Aucun centre de santé ne correspond à vos critères de recherche.</p>
+                    </div>
+                `;
+                renderPagination(0);
+                return;
+            }
+            
+            // Calculer la pagination
+            const totalPages = Math.ceil(centers.length / centersPerPage);
+            currentPage = Math.min(page, totalPages);
+            const startIndex = (currentPage - 1) * centersPerPage;
+            const endIndex = startIndex + centersPerPage;
+            const paginatedCenters = centers.slice(startIndex, endIndex);
+            
+            // Afficher les centres
+            container.innerHTML = '';
+            
+            paginatedCenters.forEach((center, index) => {
+                const centerCard = document.createElement('div');
+                centerCard.className = 'center-card';
+                centerCard.setAttribute('data-aos', 'fade-up');
+                centerCard.setAttribute('data-aos-delay', (index * 100).toString());
+                
+                // Formater les horaires
+                const scheduleHTML = center.schedule ? `
+                    <div class="mt-3">
+                        <h6><i class="fas fa-clock me-2"></i>Horaires d'ouverture</h6>
+                        <table class="schedule-table">
+                            <tr>
+                                <td class="schedule-day">${center.schedule.daysOpen}</td>
+                                <td class="schedule-time">${center.schedule.openingTime} - ${center.schedule.closingTime}</td>
+                            </tr>
+                        </table>
+                    </div>
+                ` : '';
+                
+                // Formater le personnel
+                let personnelHTML = '';
+                if (center.personnel && center.personnel.length > 0) {
+                    personnelHTML = '<div class="mt-3"><h6><i class="fas fa-user-md me-2"></i>Personnel</h6>';
+                    center.personnel.forEach(person => {
+                        personnelHTML += `
+                            <div class="personnel-card">
+                                <strong>${person.name}</strong><br>
+                                <span class="personnel-role">${person.role}</span>
+                                ${person.phone ? `<br><small><i class="fas fa-phone me-1"></i>${person.phone}</small>` : ''}
+                            </div>
+                        `;
+                    });
+                    personnelHTML += '</div>';
+                }
+                
+                // Formater la localisation
+                const locationHTML = center.location ? `
+                    <div class="mt-3">
+                        <h6><i class="fas fa-map-marker-alt me-2"></i>Localisation</h6>
+                        <p class="text-gray mb-1">
+                            <a class="location-link" onclick="openLocationInMaps(${center.location.lat}, ${center.location.lng}, '${center.name}', '${center.address}')">
+                                <i class="fas fa-external-link-alt me-1"></i>
+                                Voir sur Google Maps
+                            </a>
+                        </p>
+                        <p class="location-coordinates">
+                            Lat: ${center.location.lat}, Lng: ${center.location.lng}
+                        </p>
+                    </div>
+                ` : '';
+                
+                centerCard.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="center-type">${center.type}</span>
+                            <h4 class="mb-2">${center.name}</h4>
+                            <p class="text-gray mb-1"><i class="fas fa-map-marker-alt me-2"></i>${center.address}</p>
+                            <p class="text-gray mb-1"><i class="fas fa-phone me-2"></i>${center.phone}</p>
+                            <p class="mb-2"><strong>Services:</strong> ${center.services}</p>
+                            ${center.notes ? `<p class="mb-2"><strong>Notes:</strong> ${center.notes}</p>` : ''}
+                            ${scheduleHTML}
+                            ${personnelHTML}
+                            ${locationHTML}
+                            <p class="text-gray mt-3"><small><i>Ajouté par ${center.addedBy} le ${center.addedDate}</i></small></p>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-primary">${center.prefecture}</span>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(centerCard);
+            });
+            
+            // Afficher la pagination
+            renderPagination(centers.length);
+        }
+        
+        // Fonction pour mettre à jour les statistiques
+        function updateStatistics() {
+            // Compter le nombre total de centres
+            document.getElementById('total-centers-count').textContent = healthCenters.length;
+            
+            // Compter le nombre total de personnel
+            let totalPersonnel = 0;
+            healthCenters.forEach(center => {
+                if (center.personnel) {
+                    totalPersonnel += center.personnel.length;
+                }
+            });
+            document.getElementById('total-personnel-count').textContent = totalPersonnel;
+        }
+
+        // Fonction pour afficher la pagination
+        function renderPagination(totalCenters) {
+            const totalPages = Math.ceil(totalCenters / centersPerPage);
+            const paginationContainer = document.getElementById('pagination-container');
+            
+            if (totalPages <= 1) {
+                paginationContainer.innerHTML = '';
+                return;
+            }
+            
+            let paginationHTML = '<ul class="pagination">';
+            
+            // Bouton précédent
+            if (currentPage > 1) {
+                paginationHTML += `<li class="page-item"><button class="page-link" onclick="changePage(${currentPage - 1})">Précédent</button></li>`;
+            }
+            
+            // Numéros de page
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === currentPage) {
+                    paginationHTML += `<li class="page-item active"><button class="page-link">${i}</button></li>`;
+                } else {
+                    paginationHTML += `<li class="page-item"><button class="page-link" onclick="changePage(${i})">${i}</button></li>`;
+                }
+            }
+            
+            // Bouton suivant
+            if (currentPage < totalPages) {
+                paginationHTML += `<li class="page-item"><button class="page-link" onclick="changePage(${currentPage + 1})">Suivant</button></li>`;
+            }
+            
+            paginationHTML += '</ul>';
+            paginationContainer.innerHTML = paginationHTML;
+        }
+
+        // Fonction pour changer de page
+        function changePage(page) {
+            currentPage = page;
+            filterHealthCenters();
+        }
+
+        // Fonction pour filtrer les centres de santé
+        function filterHealthCenters() {
+            const prefectureFilter = document.getElementById('prefectureFilter').value;
+            const typeFilter = document.getElementById('typeFilter').value;
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filteredCenters = healthCenters;
+            
+            // Filtrer par préfecture
+            if (prefectureFilter !== 'all') {
+                filteredCenters = filteredCenters.filter(center => center.prefecture === prefectureFilter);
+            }
+            
+            // Filtrer par type
+            if (typeFilter !== 'all') {
+                filteredCenters = filteredCenters.filter(center => center.type === typeFilter);
+            }
+            
+            // Filtrer par recherche
+            if (searchInput) {
+                filteredCenters = filteredCenters.filter(center => 
+                    center.name.toLowerCase().includes(searchInput) ||
+                    center.address.toLowerCase().includes(searchInput) ||
+                    center.services.toLowerCase().includes(searchInput) ||
+                    center.prefecture.toLowerCase().includes(searchInput)
+                );
+            }
+            
+            // Mettre à jour les boutons de préfectures
+            document.querySelectorAll('.prefecture-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (prefectureFilter !== 'all' && btn.textContent === prefectureFilter) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            renderHealthCenters(filteredCenters, 1);
+            updateMapMarkers();
+        }
+
+        // Fonction pour réinitialiser les filtres
+        function resetFilters() {
+            document.getElementById('prefectureFilter').value = 'all';
+            document.getElementById('typeFilter').value = 'all';
+            document.getElementById('searchInput').value = '';
+            
+            document.querySelectorAll('.prefecture-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            renderHealthCenters(healthCenters, 1);
+            updateMapMarkers();
+        }
+
+        // Fonction pour afficher tous les centres
+        function showAllCenters() {
+            resetFilters();
+            renderHealthCenters(healthCenters, 1);
+            updateMapMarkers();
+        }
+
+        // Fonction pour ajouter un champ de personnel
+        function addPersonnelField() {
+            const container = document.getElementById('personnel-container');
+            const index = container.children.length;
+            
+            const personnelField = document.createElement('div');
+            personnelField.className = 'row mb-3 personnel-field';
+            personnelField.innerHTML = `
+                <div class="col-md-4">
+                    <input type="text" class="form-control-custom" placeholder="Nom complet" data-field="name">
+                </div>
+                <div class="col-md-4">
+                    <input type="text" class="form-control-custom" placeholder="Rôle/Fonction" data-field="role">
+                </div>
+                <div class="col-md-3">
+                    <input type="text" class="form-control-custom" placeholder="Téléphone" data-field="phone">
+                </div>
+                <div class="col-md-1">
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removePersonnelField(this)">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            
+            container.appendChild(personnelField);
+        }
+        
+        // Fonction pour supprimer un champ de personnel
+        function removePersonnelField(button) {
+            const field = button.closest('.personnel-field');
+            field.remove();
+        }
+
+        // Fonction pour ajouter un centre de santé
+        function addHealthCenter(event) {
+            event.preventDefault();
+            
+            // Vérifier que l'utilisateur est connecté
+            if (!currentUser) {
+                showNotification('Vous devez être connecté pour ajouter un centre de santé.', 'danger');
+                openAuthModal();
+                return;
+            }
+            
+            const name = document.getElementById('centerName').value;
+            const prefecture = document.getElementById('centerPrefecture').value;
+            const type = document.getElementById('centerType').value;
+            const phone = document.getElementById('centerPhone').value;
+            const address = document.getElementById('centerAddress').value;
+            const lat = parseFloat(document.getElementById('centerLatitude').value);
+            const lng = parseFloat(document.getElementById('centerLongitude').value);
+            const openingTime = document.getElementById('centerOpeningTime').value;
+            const closingTime = document.getElementById('centerClosingTime').value;
+            const daysOpen = document.getElementById('centerDaysOpen').value;
+            const services = document.getElementById('centerServices').value;
+            const notes = document.getElementById('centerNotes').value;
+            
+            // Récupérer les données du personnel
+            const personnelFields = document.querySelectorAll('.personnel-field');
+            const personnel = [];
+            personnelFields.forEach(field => {
+                const nameInput = field.querySelector('[data-field="name"]');
+                const roleInput = field.querySelector('[data-field="role"]');
+                const phoneInput = field.querySelector('[data-field="phone"]');
+                
+                if (nameInput.value.trim() !== '' && roleInput.value.trim() !== '') {
+                    personnel.push({
+                        name: nameInput.value,
+                        role: roleInput.value,
+                        phone: phoneInput.value
+                    });
+                }
+            });
+            
+            // Générer un ID unique
+            const newId = healthCenters.length > 0 ? Math.max(...healthCenters.map(c => c.id)) + 1 : 1;
+            
+            const newCenter = {
+                id: newId,
+                name,
+                prefecture,
+                type,
+                address,
+                phone,
+                services,
+                notes,
+                location: { lat, lng },
+                schedule: {
+                    openingTime,
+                    closingTime,
+                    daysOpen
+                },
+                personnel,
+                addedBy: currentUser.email,
+                addedDate: new Date().toISOString().split('T')[0]
+            };
+            
+            healthCenters.push(newCenter);
+            renderHealthCenters(healthCenters, 1);
+            updateMapMarkers();
+            
+            document.getElementById('addHealthCenterForm').reset();
+            
+            // Réinitialiser les champs de personnel
+            document.getElementById('personnel-container').innerHTML = '';
+            
+            showNotification('Centre de santé ajouté avec succès !', 'success');
+            
+            saveData();
+        }
+
+        // Fonction pour gérer le formulaire de contact
+        function handleContactForm(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('contactName').value;
+            const email = document.getElementById('contactEmail').value;
+            const subject = document.getElementById('contactSubject').value;
+            
+            showNotification(`Merci ${name} pour votre message. Nous vous répondrons à ${email} bientôt.`, 'info');
+            
+            document.getElementById('contactForm').reset();
+        }
+
+        // Fonction pour ouvrir le modal d'authentification
+        function openAuthModal() {
+            const authModal = new bootstrap.Modal(document.getElementById('authModal'));
+            authModal.show();
+        }
+        
+        // Fonction pour changer d'onglet dans le modal d'authentification
+        function switchAuthTab(tab) {
+            // Désactiver tous les onglets
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Activer l'onglet sélectionné
+            if (tab === 'login') {
+                document.querySelector('.tab-btn[onclick="switchAuthTab(\'login\')"]').classList.add('active');
+                document.getElementById('login-tab').classList.add('active');
+            } else {
+                document.querySelector('.tab-btn[onclick="switchAuthTab(\'register\')"]').classList.add('active');
+                document.getElementById('register-tab').classList.add('active');
+            }
+        }
+        
+        // Fonction pour gérer l'inscription
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const firstName = document.getElementById('registerFirstName').value;
+            const lastName = document.getElementById('registerLastName').value;
+            const email = document.getElementById('registerEmail').value;
+            const phone = document.getElementById('registerPhone').value;
+            const role = document.getElementById('registerRole').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            // Validation
+            if (password !== confirmPassword) {
+                showNotification('Les mots de passe ne correspondent pas.', 'danger');
+                return;
+            }
+            
+            // Vérifier si l'utilisateur existe déjà
+            if (users.find(user => user.email === email)) {
+                showNotification('Un utilisateur avec cet email existe déjà.', 'danger');
+                return;
+            }
+            
+            // Générer un ID unique
+            const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
+            
+            // Créer le nouvel utilisateur
+            const newUser = {
+                id: newId,
+                firstName,
+                lastName,
+                email,
+                phone,
+                role,
+                password, // Note: En production, il faudrait hasher le mot de passe
+                registrationDate: new Date().toISOString().split('T')[0]
+            };
+            
+            users.push(newUser);
+            currentUser = newUser;
+            
+            // Fermer le modal
+            bootstrap.Modal.getInstance(document.getElementById('authModal')).hide();
+            
+            // Mettre à jour l'interface
+            updateUIForUser();
+            
+            showNotification('Inscription réussie ! Bienvenue ' + firstName + ' ' + lastName, 'success');
+            
+            saveData();
+        }
+        
+        // Fonction pour gérer la connexion
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Rechercher l'utilisateur
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                
+                // Fermer le modal
+                bootstrap.Modal.getInstance(document.getElementById('authModal')).hide();
+                
+                // Mettre à jour l'interface
+                updateUIForUser();
+                
+                showNotification('Connexion réussie ! Bienvenue ' + user.firstName + ' ' + user.lastName, 'success');
+            } else {
+                showNotification('Email ou mot de passe incorrect.', 'danger');
+            }
+        }
+        
+        // Fonction pour déconnecter l'utilisateur
+        function logout() {
+            currentUser = null;
+            updateUIForUser();
+            showNotification('Vous avez été déconnecté.', 'info');
+        }
+        
+        // Fonction pour mettre à jour l'interface en fonction de l'état de connexion
+        function updateUIForUser() {
+            const authLink = document.getElementById('auth-link');
+            const addCenterSection = document.getElementById('add-center-section');
+            const loginPromptSection = document.getElementById('login-prompt-section');
+            
+            if (currentUser) {
+                // Utilisateur connecté
+                authLink.innerHTML = `
+                    <div class="user-badge">
+                        <i class="fas fa-user-circle"></i>
+                        ${currentUser.firstName}
+                        <button class="btn btn-sm btn-danger ms-2" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Afficher les sections réservées aux utilisateurs connectés
+                addCenterSection.style.display = 'block';
+                loginPromptSection.style.display = 'none';
+            } else {
+                // Utilisateur non connecté
+                authLink.innerHTML = '<i class="fas fa-user me-1"></i> Connexion';
+                
+                // Masquer les sections réservées aux utilisateurs connectés
+                addCenterSection.style.display = 'none';
+                loginPromptSection.style.display = 'block';
+            }
+        }
+
+        // Fonction pour afficher les détails d'un algorithme
+        function showAlgorithmDetail(algoId) {
+            currentAlgorithmId = algoId;
+            const algoData = algorithmsData[algoId];
+            
+            // Mettre à jour le titre et la description
+            document.getElementById('algo-detail-title').textContent = algoData.title;
+            document.getElementById('algo-detail-description').textContent = algoData.description;
+            
+            // Mettre à jour les paramètres avec possibilité d'édition
+            const paramsContainer = document.getElementById('algo-params-container');
+            paramsContainer.innerHTML = '';
+            
+            // Stocker les paramètres originaux pour la gestion d'édition
+            algorithmParams[algoId] = JSON.parse(JSON.stringify(algoData.params));
+            
+            algoData.params.forEach((param, index) => {
+                const paramItem = document.createElement('div');
+                paramItem.className = 'param-item';
+                paramItem.id = `param-${index}`;
+                
+                // Créer l'affichage en mode lecture
+                const paramDisplay = document.createElement('div');
+                paramDisplay.className = 'param-display';
+                paramDisplay.innerHTML = `
+                    <div class="param-label">${param.name}</div>
+                    <div class="param-value">${param.value}</div>
+                    <div class="param-actions">
+                        <button class="param-btn param-btn-edit" onclick="editParam('${algoId}', ${index})">
+                            <i class="fas fa-edit"></i> Modifier
+                        </button>
+                    </div>
+                `;
+                
+                // Créer le formulaire d'édition (caché par défaut)
+                const paramEdit = document.createElement('div');
+                paramEdit.className = 'param-edit';
+                paramEdit.style.display = 'none';
+                
+                let inputField = '';
+                if (param.type === 'select') {
+                    inputField = `
+                        <select class="param-input" id="edit-${algoId}-${index}">
+                            ${param.options.map(option => 
+                                `<option value="${option}" ${param.value === option ? 'selected' : ''}>${option}</option>`
+                            ).join('')}
+                        </select>
+                    `;
+                } else {
+                    inputField = `
+                        <input type="${param.type}" class="param-input" id="edit-${algoId}-${index}" 
+                               value="${param.value}" ${param.min ? `min="${param.min}"` : ''} 
+                               ${param.max ? `max="${param.max}"` : ''} ${param.step ? `step="${param.step}"` : ''}>
+                    `;
+                }
+                
+                paramEdit.innerHTML = `
+                    <div class="param-label">${param.name}</div>
+                    ${inputField}
+                    <div class="param-actions">
+                        <button class="param-btn param-btn-save" onclick="saveParam('${algoId}', ${index})">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                        <button class="param-btn param-btn-cancel" onclick="cancelParam('${algoId}', ${index})">
+                            <i class="fas fa-times"></i> Annuler
+                        </button>
+                    </div>
+                `;
+                
+                paramItem.appendChild(paramDisplay);
+                paramItem.appendChild(paramEdit);
+                paramsContainer.appendChild(paramItem);
+            });
+            
+            // Mettre à jour les prévisions
+            const predictionsContainer = document.getElementById('prediction-results');
+            predictionsContainer.innerHTML = '';
+            algoData.predictions.forEach(pred => {
+                const riskClass = pred.risk === 'Faible' ? 'risk-low' : 
+                                 pred.risk === 'Moyen' ? 'risk-medium' : 'risk-high';
+                
+                const predItem = document.createElement('div');
+                predItem.className = 'mb-3';
+                predItem.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${pred.day}</strong>
+                            <div class="prediction-value">${pred.cases} cas prévus</div>
+                        </div>
+                        <div>
+                            <span class="risk-level ${riskClass}">${pred.risk}</span>
+                        </div>
+                    </div>
+                `;
+                predictionsContainer.appendChild(predItem);
+            });
+            
+            // Mettre à jour l'analyse des risques
+            const riskContainer = document.getElementById('risk-analysis');
+            const riskClass = algoData.riskLevel === 'Faible' ? 'risk-low' : 
+                            algoData.riskLevel === 'Moyen' ? 'risk-medium' : 'risk-high';
+            
+            riskContainer.innerHTML = `
+                <div class="prediction-value">${algoData.riskLevel}</div>
+                <div class="mb-3">
+                    <span class="risk-level ${riskClass}">${algoData.riskLevel}</span>
+                </div>
+                <p>${algoData.riskDescription}</p>
+            `;
+            
+            // Afficher la section de détails et masquer la liste
+            document.getElementById('algorithms').style.display = 'none';
+            document.getElementById('algo-detail').style.display = 'block';
+            
+            // Faire défiler vers le haut
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Générer les graphiques
+            generateCharts(algoId, algoData);
+        }
+        
+        // Fonction pour activer l'édition d'un paramètre
+        function editParam(algoId, paramIndex) {
+            const paramItem = document.getElementById(`param-${paramIndex}`);
+            paramItem.querySelector('.param-display').style.display = 'none';
+            paramItem.querySelector('.param-edit').style.display = 'block';
+        }
+        
+        // Fonction pour sauvegarder un paramètre modifié
+        function saveParam(algoId, paramIndex) {
+            const inputElement = document.getElementById(`edit-${algoId}-${paramIndex}`);
+            const newValue = inputElement.value;
+            
+            // Mettre à jour les données de l'algorithme
+            algorithmsData[algoId].params[paramIndex].value = newValue;
+            
+            // Mettre à jour l'affichage
+            const paramItem = document.getElementById(`param-${paramIndex}`);
+            paramItem.querySelector('.param-value').textContent = newValue;
+            paramItem.querySelector('.param-display').style.display = 'block';
+            paramItem.querySelector('.param-edit').style.display = 'none';
+            
+            // Recalculer les prévisions basées sur les nouveaux paramètres
+            recalculatePredictions(algoId);
+            
+            showNotification('Paramètre mis à jour avec succès !', 'success');
+        }
+        
+        // Fonction pour annuler l'édition d'un paramètre
+        function cancelParam(algoId, paramIndex) {
+            const paramItem = document.getElementById(`param-${paramIndex}`);
+            const originalValue = algorithmParams[algoId][paramIndex].value;
+            
+            // Rétablir la valeur originale dans l'input
+            const inputElement = document.getElementById(`edit-${algoId}-${paramIndex}`);
+            if (inputElement.tagName === 'SELECT') {
+                inputElement.value = originalValue;
+            } else {
+                inputElement.value = originalValue;
+            }
+            
+            paramItem.querySelector('.param-display').style.display = 'block';
+            paramItem.querySelector('.param-edit').style.display = 'none';
+        }
+        
+        // Fonction pour activer l'édition de tous les paramètres
+        function enableAllParamEdits() {
+            const algoId = currentAlgorithmId;
+            const algoData = algorithmsData[algoId];
+            
+            algoData.params.forEach((param, index) => {
+                editParam(algoId, index);
+            });
+        }
+        
+        // Fonction pour mettre à jour tous les paramètres de l'algorithme
+        function updateAlgorithmParameters() {
+            const algoId = currentAlgorithmId;
+            const algoData = algorithmsData[algoId];
+            
+            // Sauvegarder tous les paramètres modifiés
+            algoData.params.forEach((param, index) => {
+                const paramItem = document.getElementById(`param-${index}`);
+                const editSection = paramItem.querySelector('.param-edit');
+                
+                if (editSection.style.display === 'block') {
+                    const inputElement = document.getElementById(`edit-${algoId}-${index}`);
+                    const newValue = inputElement.value;
+                    
+                    // Mettre à jour les données
+                    algoData.params[index].value = newValue;
+                    
+                    // Mettre à jour l'affichage
+                    paramItem.querySelector('.param-value').textContent = newValue;
+                    paramItem.querySelector('.param-display').style.display = 'block';
+                    editSection.style.display = 'none';
+                }
+            });
+            
+            // Recalculer les prévisions
+            recalculatePredictions(algoId);
+            
+            showNotification('Tous les paramètres ont été mis à jour avec succès !', 'success');
+        }
+        
+        // Fonction pour recalculer les prévisions basées sur les nouveaux paramètres
+        function recalculatePredictions(algoId) {
+            const algoData = algorithmsData[algoId];
+            
+            // Simulation d'un recalcul basé sur les paramètres
+            // Dans une application réelle, cela appellerait une API backend
+            
+            // Exemple de recalcul simple pour démonstration
+            let baseCases = 10;
+            let growthFactor = 1.1;
+            
+            // Ajuster en fonction des paramètres
+            const learningRate = parseFloat(algoData.params.find(p => p.name.includes("Taux d'apprentissage"))?.value || 0.01);
+            const iterations = parseInt(algoData.params.find(p => p.name.includes("Nombre"))?.value || 100);
+            
+            // Ajuster le facteur de croissance basé sur les paramètres
+            growthFactor = 1.0 + (learningRate * 10);
+            
+            // Mettre à jour les prévisions
+            algoData.predictions.forEach((pred, index) => {
+                const newCases = Math.round(baseCases * Math.pow(growthFactor, index + 1));
+                pred.cases = newCases;
+                
+                // Ajuster le niveau de risque
+                if (newCases < 15) pred.risk = "Faible";
+                else if (newCases < 25) pred.risk = "Moyen";
+                else pred.risk = "Élevé";
+            });
+            
+            // Mettre à jour le niveau de risque global
+            const totalCases = algoData.predictions.reduce((sum, pred) => sum + pred.cases, 0);
+            const avgCases = totalCases / algoData.predictions.length;
+            
+            if (avgCases < 15) {
+                algoData.riskLevel = "Faible";
+                algoData.riskDescription = "Risque faible d'épidémie dans les 7 prochains jours";
+            } else if (avgCases < 25) {
+                algoData.riskLevel = "Moyen";
+                algoData.riskDescription = "Risque modéré d'épidémie, surveillance recommandée";
+            } else {
+                algoData.riskLevel = "Élevé";
+                algoData.riskDescription = "Risque élevé d'épidémie, actions préventives nécessaires";
+            }
+            
+            // Mettre à jour l'affichage des prévisions
+            const predictionsContainer = document.getElementById('prediction-results');
+            predictionsContainer.innerHTML = '';
+            algoData.predictions.forEach(pred => {
+                const riskClass = pred.risk === 'Faible' ? 'risk-low' : 
+                                 pred.risk === 'Moyen' ? 'risk-medium' : 'risk-high';
+                
+                const predItem = document.createElement('div');
+                predItem.className = 'mb-3';
+                predItem.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${pred.day}</strong>
+                            <div class="prediction-value">${pred.cases} cas prévus</div>
+                        </div>
+                        <div>
+                            <span class="risk-level ${riskClass}">${pred.risk}</span>
+                        </div>
+                    </div>
+                `;
+                predictionsContainer.appendChild(predItem);
+            });
+            
+            // Mettre à jour l'analyse des risques
+            const riskContainer = document.getElementById('risk-analysis');
+            const riskClass = algoData.riskLevel === 'Faible' ? 'risk-low' : 
+                            algoData.riskLevel === 'Moyen' ? 'risk-medium' : 'risk-high';
+            
+            riskContainer.innerHTML = `
+                <div class="prediction-value">${algoData.riskLevel}</div>
+                <div class="mb-3">
+                    <span class="risk-level ${riskClass}">${algoData.riskLevel}</span>
+                </div>
+                <p>${algoData.riskDescription}</p>
+            `;
+            
+            // Regénérer les graphiques avec les nouvelles données
+            generateCharts(algoId, algoData);
+        }
+        
+        // Fonction pour afficher la liste des algorithmes
+        function showAlgorithmList() {
+            document.getElementById('algorithms').style.display = 'block';
+            document.getElementById('algo-detail').style.display = 'none';
+            
+            // Faire défiler vers la section algorithmes
+            document.getElementById('algorithms').scrollIntoView({ behavior: 'smooth' });
+            
+            // Détruire les graphiques existants
+            Object.values(charts).forEach(chart => {
+                if (chart) chart.destroy();
+            });
+            charts = {};
+        }
+        
+        // Fonction pour générer les graphiques
+        function generateCharts(algoId, algoData) {
+            // Données pour les graphiques
+            const days = ['J-7', 'J-6', 'J-5', 'J-4', 'J-3', 'J-2', 'J-1', 'Aujourd\'hui', 'Demain', 'J+2', 'J+3', 'J+4', 'J+5', 'J+6', 'J+7'];
+            const historicalCases = [45, 42, 38, 35, 32, 28, 25, 22];
+            const predictedCases = [22].concat(algoData.predictions.map(p => p.cases));
+            
+            // Graphique 1: Évolution des cas
+            const ctx1 = document.getElementById('cases-evolution-chart').getContext('2d');
+            charts.evolutionChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: days,
+                    datasets: [
+                        {
+                            label: 'Cas historiques',
+                            data: historicalCases,
+                            borderColor: 'rgba(0, 212, 255, 1)',
+                            backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Prévisions',
+                            data: [...Array(8).fill(null), ...predictedCases],
+                            borderColor: 'rgba(255, 94, 125, 1)',
+                            backgroundColor: 'rgba(255, 94, 125, 0.1)',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Graphique 2: Prévisions vs Données réelles
+            const ctx2 = document.getElementById('forecast-chart').getContext('2d');
+            charts.forecastChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: algoData.predictions.map(p => p.day),
+                    datasets: [
+                        {
+                            label: 'Cas prévus',
+                            data: algoData.predictions.map(p => p.cases),
+                            backgroundColor: 'rgba(0, 212, 255, 0.7)',
+                            borderColor: 'rgba(0, 212, 255, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Graphique 3: Facteurs de risque
+            const ctx3 = document.getElementById('risk-factors-chart').getContext('2d');
+            charts.riskChart = new Chart(ctx3, {
+                type: 'radar',
+                data: {
+                    labels: ['Densité population', 'Accès aux soins', 'Conditions sanitaires', 'Météo', 'Mobilité', 'Immunité'],
+                    datasets: [
+                        {
+                            label: 'Importance des facteurs',
+                            data: [85, 70, 90, 60, 75, 65],
+                            backgroundColor: 'rgba(123, 97, 255, 0.2)',
+                            borderColor: 'rgba(123, 97, 255, 1)',
+                            pointBackgroundColor: 'rgba(123, 97, 255, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(123, 97, 255, 1)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            pointLabels: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                backdropColor: 'transparent'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Fonction pour afficher une notification
+        function showNotification(message, type = 'info') {
+            // Créer l'élément de notification
+            const notification = document.createElement('div');
+            notification.className = `position-fixed top-0 end-0 p-3`;
+            notification.style.zIndex = '9999';
+            
+            let bgColor = 'primary';
+            if (type === 'success') bgColor = 'success';
+            if (type === 'danger') bgColor = 'danger';
+            if (type === 'warning') bgColor = 'warning';
+            
+            notification.innerHTML = `
+                <div class="toast show" role="alert">
+                    <div class="toast-header bg-${bgColor} text-white">
+                        <strong class="me-auto">IASANTE</strong>
+                        <button type="button" class="btn-close btn-close-white" onclick="this.parentElement.parentElement.parentElement.remove()"></button>
+                    </div>
+                    <div class="toast-body bg-dark text-white">
+                        ${message}
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Supprimer automatiquement après 5 secondes
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Sauvegarder les données
+        function saveData() {
+            localStorage.setItem('iasanteHealthCenters', JSON.stringify(healthCenters));
+            localStorage.setItem('iasanteUsers', JSON.stringify(users));
+            localStorage.setItem('iasanteCurrentUser', JSON.stringify(currentUser));
+            localStorage.setItem('iasanteAlgorithmsData', JSON.stringify(algorithmsData));
+        }
+
+        // Charger les données
+        function loadData() {
+            const savedHealthCenters = localStorage.getItem('iasanteHealthCenters');
+            const savedUsers = localStorage.getItem('iasanteUsers');
+            const savedCurrentUser = localStorage.getItem('iasanteCurrentUser');
+            const savedAlgorithmsData = localStorage.getItem('iasanteAlgorithmsData');
+            
+            if (savedHealthCenters) {
+                healthCenters = JSON.parse(savedHealthCenters);
+            }
+            
+            if (savedUsers) {
+                users = JSON.parse(savedUsers);
+            }
+            
+            if (savedCurrentUser) {
+                currentUser = JSON.parse(savedCurrentUser);
+            }
+            
+            if (savedAlgorithmsData) {
+                // Fusionner les données sauvegardées avec les données par défaut
+                const loadedData = JSON.parse(savedAlgorithmsData);
+                Object.keys(loadedData).forEach(key => {
+                    if (algorithmsData[key]) {
+                        algorithmsData[key] = loadedData[key];
+                    }
+                });
+            }
+        }
+
+        // Navigation active
+        function updateActiveNav() {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Charger les données
+            loadData();
+            
+            // Afficher les données
+            renderTeam();
+            renderPrefectureButtons();
+            renderHealthCenters(healthCenters, 1);
+            
+            // Initialiser la carte
+            initMap();
+            
+            // Mettre à jour l'interface en fonction de l'état de connexion
+            updateUIForUser();
+            
+            // Événements des formulaires
+            document.getElementById('addHealthCenterForm').addEventListener('submit', addHealthCenter);
+            document.getElementById('contactForm').addEventListener('submit', handleContactForm);
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // Navigation fluide
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // Mettre à jour la navigation active lors du défilement
+            window.addEventListener('scroll', updateActiveNav);
+        });
+    </script>
+</body>
+</html>
